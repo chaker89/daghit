@@ -17,6 +17,12 @@ export type State = {
 
 const deriveKey = promisify(scrypt);
 
+export const jwtSettings = {
+  algorithm: 'HS256',
+  issuer: 'daghit-server',
+  audience: 'daghit-mobile',
+} as const;
+
 // Build server-owned request context using a verified database user, never client-supplied identity fields.
 export const createRequestIdentity = (user: User, accessToken: string): State => ({
   user: {
@@ -44,10 +50,10 @@ export const issueToken = (user: User, config: AuthConfig) => new SignJWT({
   userId: user.id,
   type: user.types,
 })
-  .setProtectedHeader({ alg: 'HS256' })
+  .setProtectedHeader({ alg: jwtSettings.algorithm })
   .setSubject(user.id)
-  .setIssuer('daghit-server')
-  .setAudience('daghit-mobile')
+  .setIssuer(jwtSettings.issuer)
+  .setAudience(jwtSettings.audience)
   .setIssuedAt()
   .setExpirationTime(Math.floor(Date.now() / 1000) + config.ttlSeconds)
   .sign(new TextEncoder().encode(config.secret));

@@ -16,7 +16,9 @@ export function WelcomeCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    if (width <= 0) return;
+    if (width <= 0) {
+      return;
+    }
     const timer = setInterval(() => {
       const nextIndex = (activeIndex + 1) % slides.length;
       setActiveIndex(nextIndex);
@@ -34,7 +36,9 @@ export function WelcomeCarousel() {
   };
 
   const onScrollEnd = (event: { nativeEvent: { contentOffset: { x: number } } }) => {
-    if (width > 0) setActiveIndex(Math.max(0, Math.min(slides.length - 1, Math.round(event.nativeEvent.contentOffset.x / width))));
+    if (width > 0) {
+      setActiveIndex(Math.max(0, Math.min(slides.length - 1, Math.round(event.nativeEvent.contentOffset.x / width))));
+    }
   };
 
   const goToSlide = (index: number) => {

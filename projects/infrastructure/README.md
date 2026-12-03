@@ -12,7 +12,7 @@ src/
 cdk.json                   Command CDK uses to launch the compiled app
 ```
 
-The stack is deliberately empty: there are no Lambda functions, databases, networking resources, or IAM policies yet. The existing Koa server is not Lambda-ready; `server/src/index.ts` starts an HTTP listener and its SQLite database is local. Add a Lambda adapter and approved persistence configuration before wiring the server into this stack. Lambda local disk must not become the durable account/booking database.
+The stack is deliberately empty: there are no Lambda functions, databases, networking resources, or IAM policies yet. The server now exposes `server/src/lambda.ts` using `serverless-http`. Its default database adapter is intentionally unconfigured (data routes return 503), while `server/src/index.ts` remains the local HTTP/SQLite entry. Connect approved durable persistence and package the Lambda handler before wiring resources into this stack. Lambda local disk must not become the durable account/booking database.
 
 ## Local checks
 

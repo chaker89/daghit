@@ -2,10 +2,9 @@
     "rules": {
         "brace-style": [
             "error",
-            "allman",
-            {
-                "allowSingleLine": true
-            }
-        ]
+            "1tbs",
+            { "allowSingleLine": true }
+        ],
+        "curly": ["error", "all"]
     }
 }

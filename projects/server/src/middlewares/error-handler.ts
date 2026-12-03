@@ -15,8 +15,7 @@ export const errorHandler: Middleware<State> = async (ctx, next) => {
     ctx.status = status;
     ctx.body = { message };
 
-    if (status === 500)
-    {
+    if (status === 500) {
       ctx.app.emit('error', error, ctx);
     }
   }

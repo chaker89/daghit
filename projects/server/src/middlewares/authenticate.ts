@@ -1,32 +1,44 @@
 import { jwtVerify } from 'jose';
 import type { Middleware } from 'koa';
-import { createRequestIdentity, type AuthConfig, type State } from '../auth.js';
+import { createRequestIdentity, jwtSettings, type AuthConfig, type State } from '../auth.js';
 import type { Repository } from '../repository.js';
+
+const bearerPrefix = 'Bearer ';
+const invalidTokenMessage = 'Invalid or expired session';
 
 export const authenticate = (repository: Repository, config: AuthConfig): Middleware<State> => async (ctx, next) => {
   const authorization = ctx.get('authorization');
-  if (!authorization.startsWith('Bearer '))
-  {
+
+  if (!authorization.startsWith(bearerPrefix)) {
     ctx.throw(401, 'Authentication required');
   }
-  const accessToken = authorization.slice(7);
+
+  const accessToken = authorization.slice(bearerPrefix.length);
+  let claims;
   try {
     const { payload } = await jwtVerify(accessToken, new TextEncoder().encode(config.secret), {
-      algorithms: ['HS256'],
-      issuer: 'daghit-server',
-      audience: 'daghit-mobile',
+      algorithms: [jwtSettings.algorithm],
+      issuer: jwtSettings.issuer,
+      audience: jwtSettings.audience,
     });
-    const user = payload.sub ? repository.userById(payload.sub) : undefined;
-    if (!user || payload.userId !== user.id)
-    {
-      return ctx.throw(401, 'Invalid session');
-    }
-    // Downstream middleware/routes share this verified identity via ctx.state.
-    // Explicitly select safe fields: the repository record also contains a password hash.
-    // Current database capabilities are authoritative even if JWT role claims are older.
-    Object.assign(ctx.state, createRequestIdentity(user, accessToken));
+    claims = payload;
   } catch {
-    ctx.throw(401, 'Invalid or expired session');
+    return ctx.throw(401, invalidTokenMessage);
   }
+
+  // The app uses userId. The JWT subject must identify the same account.
+  const { userId, sub: subject } = claims;
+  if (typeof userId !== 'string' || userId !== subject) {
+    return ctx.throw(401, invalidTokenMessage);
+  }
+
+  // Storage failures are handled as service errors; they must not turn a valid token into a 401.
+  const user = repository.getUserById(userId);
+  if (!user) {
+    return ctx.throw(401, 'Invalid session');
+  }
+
+  // Select safe fields and use current database capabilities, never client-provided identity.
+  Object.assign(ctx.state, createRequestIdentity(user, accessToken));
   await next();
 };

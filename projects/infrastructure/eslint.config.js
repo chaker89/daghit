@@ -13,6 +13,10 @@ export default [
       },
     },
     plugins: { '@typescript-eslint': plugin },
-    rules: { ...plugin.configs.recommended.rules },
+    rules: {
+      ...plugin.configs.recommended.rules,
+      'brace-style': ['error', '1tbs'],
+      curly: ['error', 'all'],
+    },
   },
 ];

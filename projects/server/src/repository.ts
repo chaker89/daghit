@@ -40,14 +40,13 @@ export const createRepository = (path: string) => {
     );
   `);
   const readUser = (row: unknown): User | undefined => {
-    if (!row)
-    {
+    if (!row) {
       return undefined;
     }
     return JSON.parse((row as { payload: string }).payload);
   };
-  const userById = (id: string) => readUser(db.prepare('SELECT payload FROM users WHERE id = ?').get(id));
-  const userByEmail = (email: string) => readUser(db.prepare('SELECT payload FROM users WHERE email = ?').get(email));
+  const getUserById = (id: string) => readUser(db.prepare('SELECT payload FROM users WHERE id = ?').get(id));
+  const getUserByEmail = (email: string) => readUser(db.prepare('SELECT payload FROM users WHERE email = ?').get(email));
   const createUser = (input: Omit<User, 'id'>) => {
     const user = {
       ...input,
@@ -57,15 +56,14 @@ export const createRepository = (path: string) => {
     return user;
   };
   const grantOwner = (email: string) => {
-    const user = userByEmail(email);
-    if (!user)
-    {
+    const user = getUserByEmail(email);
+    if (!user) {
       throw new Error('User not found');
     }
     user.types = [...new Set<AccountType>([...user.types, 'owner'])];
     db.prepare('UPDATE users SET payload = ? WHERE id = ?').run(JSON.stringify(user), user.id);
   };
-  const ownerGyms = (userId: string): OwnerGym[] => db
+  const getOwnerGyms = (userId: string): OwnerGym[] => db
     .prepare('SELECT payload FROM gyms WHERE owner_id = ?')
     .all(userId)
     .map(row => JSON.parse(row.payload as string));
@@ -77,7 +75,7 @@ export const createRepository = (path: string) => {
     db.prepare('INSERT INTO gyms (id, owner_id, payload) VALUES (?, ?, ?)').run(gym.id, userId, JSON.stringify(gym));
     return gym;
   };
-  const publicGyms = (): Gym[] => db.prepare('SELECT payload FROM gyms WHERE published = 1').all().map(row => {
+  const getPublicGyms = (): Gym[] => db.prepare('SELECT payload FROM gyms WHERE published = 1').all().map(row => {
     const gym: OwnerGym = JSON.parse(row.payload as string);
     return {
       ...gym,
@@ -86,50 +84,45 @@ export const createRepository = (path: string) => {
       reviews: 0,
     };
   });
-  const favorites = (userId: string): string[] => db
+  const getFavorites = (userId: string): string[] => db
     .prepare('SELECT gym_id FROM favorites WHERE user_id = ?')
     .all(userId)
     .map(row => row.gym_id as string);
-  const favoriteExists = (gymId: string) => Boolean(db.prepare('SELECT id FROM gyms WHERE id = ? AND published = 1').get(gymId));
+  const isGymPublished = (gymId: string) => Boolean(db.prepare('SELECT id FROM gyms WHERE id = ? AND published = 1').get(gymId));
   const setFavorite = (userId: string, gymId: string, saved: boolean) => {
-    if (saved)
-    {
+    if (saved) {
       db.prepare('INSERT OR IGNORE INTO favorites VALUES (?, ?)').run(userId, gymId);
-    }
-    else
-    {
+    } else {
       db.prepare('DELETE FROM favorites WHERE user_id = ? AND gym_id = ?').run(userId, gymId);
     }
-    return favorites(userId);
+    return getFavorites(userId);
   };
-  const bookings = (userId: string): Record<BookingStatus, Booking[]> => {
+  const getBookings = (userId: string): Record<BookingStatus, Booking[]> => {
     const result: Record<BookingStatus, Booking[]> = {
       upcoming: [],
       previous: [],
       canceled: [],
     };
-    for (const row of db.prepare('SELECT status, payload FROM bookings WHERE user_id = ?').all(userId))
-    {
+    for (const row of db.prepare('SELECT status, payload FROM bookings WHERE user_id = ?').all(userId)) {
       const status = row.status as BookingStatus;
-      if (status in result)
-      {
+      if (status in result) {
         result[status].push(JSON.parse(row.payload as string));
       }
     }
     return result;
   };
   return {
-    userById,
-    userByEmail,
+    getUserById,
+    getUserByEmail,
     createUser,
     grantOwner,
-    ownerGyms,
+    getOwnerGyms,
     createGym,
-    publicGyms,
-    favorites,
-    favoriteExists,
+    getPublicGyms,
+    getFavorites,
+    isGymPublished,
     setFavorite,
-    bookings,
+    getBookings,
     close: () => db.close(),
   };
 };

@@ -12,7 +12,18 @@ export default function ProfilePage() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    void getMyProfile().then(data => { if (active) { setProfile(data); setError(null); } }).catch(e => { if (active) setError(e.message); });
+    void getMyProfile()
+      .then(data => {
+        if (active) {
+          setProfile(data);
+          setError(null);
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setError(error.message);
+        }
+      });
     return () => { active = false; };
   }, [session, attempt]);
   return <Screen><Wordmark small /><Text style={ui.title}>My account</Text>
