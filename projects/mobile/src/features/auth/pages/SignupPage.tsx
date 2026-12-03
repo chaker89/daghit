@@ -14,13 +14,11 @@ export default function SignupScreen() {
 
   const [busy, setBusy] = useState(false);
   const createAccount = async () => {
-    if (busy)
-    {
+    if (busy) {
       return;
     }
     const missingCredentials = !name.trim() || !email.trim() || !password.trim();
-    if (missingCredentials)
-    {
+    if (missingCredentials) {
       Alert.alert('Complete your details', 'Enter your name, email, and password to continue.');
       return;
     }
@@ -29,8 +27,7 @@ export default function SignupScreen() {
       const result = await signUp({ name: name.trim(), email: email.trim(), password, onboardingPreference: role === 'owner' ? 'owner' : 'member' });
       const session = await signInToken(result.accessToken);
       router.replace(session.types.includes('owner') && !session.types.includes('member') ? '/owner' : '/member/discover');
-    } catch (e) { Alert.alert('Unable to create account', e instanceof Error ? e.message : 'Please try again.'); }
-    finally { setBusy(false); }
+    } catch (e) { Alert.alert('Unable to create account', e instanceof Error ? e.message : 'Please try again.'); } finally { setBusy(false); }
   };
 
   return <Screen>

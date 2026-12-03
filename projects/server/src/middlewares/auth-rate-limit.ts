@@ -1,6 +1,11 @@
 import type { Middleware } from 'koa';
 import type { State } from '../auth.js';
 
+const limitedPaths = new Set([
+  '/api/auth/login',
+  '/api/auth/signup',
+]);
+
 export const createAuthRateLimit = (): Middleware<State> => {
   // Bound authentication attempts per IP without storing credentials or logging request bodies.
   const attempts = new Map<string, {
@@ -8,13 +13,10 @@ export const createAuthRateLimit = (): Middleware<State> => {
     resetAt: number;
   }>();
   return async (ctx, next) => {
-    if (ctx.path === '/api/auth/login' || ctx.path === '/api/auth/signup')
-    {
+    if (limitedPaths.has(ctx.path)) {
       const now = Date.now();
-      for (const [ip, entry] of attempts)
-      {
-        if (entry.resetAt <= now)
-        {
+      for (const [ip, entry] of attempts) {
+        if (entry.resetAt <= now) {
           attempts.delete(ip);
         }
       }
@@ -24,8 +26,7 @@ export const createAuthRateLimit = (): Middleware<State> => {
       };
       entry.count++;
       attempts.set(ctx.ip, entry);
-      if (entry.count > 20)
-      {
+      if (entry.count > 20) {
         ctx.set('Retry-After', String(Math.ceil((entry.resetAt - now) / 1000)));
         ctx.throw(429, 'Too many attempts');
       }

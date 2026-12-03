@@ -6,5 +6,9 @@ module.exports = defineConfig([
   expoConfig,
   {
     ignores: ['dist/*'],
+    rules: {
+      'brace-style': ['error', '1tbs', { allowSingleLine: true }],
+      curly: ['error', 'all'],
+    },
   },
 ]);

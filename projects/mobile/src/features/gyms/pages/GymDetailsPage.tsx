@@ -11,7 +11,9 @@ export default function GymDetailsPage({ id }: { id?: string }) {
   const { catalog: { gyms }, favoriteGymIds, toggleFavorite } = useApiData();
   const gym = gyms.find(item => item.id === id);
   const [tab, setTab] = useState('About');
-  if (!gym) return <Screen><Header title="Gym details" onBack={() => router.back()} /><DataStatus /><Text>Gym unavailable.</Text></Screen>;
+  if (!gym) {
+    return <Screen><Header title="Gym details" onBack={() => router.back()} /><DataStatus /><Text>Gym unavailable.</Text></Screen>;
+  }
   const isFavorite = favoriteGymIds.includes(gym.id);
   const backToMap = () => router.replace('/member/discover');
   return <Screen><Header title="Gym details" onBack={() => router.back()} right={<Pressable accessibilityRole="button" onPress={backToMap}><Text style={styles.mapLink}>Map</Text></Pressable>} /><View style={styles.photo}><Text style={{ fontSize: 72 }}>🏋️</Text><Text style={styles.photoLabel}>Gym photo preview</Text></View>

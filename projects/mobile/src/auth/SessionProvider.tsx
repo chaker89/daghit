@@ -8,17 +8,31 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const session = useSession();
   useEffect(() => { void restoreSession().catch(() => {}).finally(() => setReady(true)); }, []);
   useEffect(() => {
-    if (!session) return;
-    const expire = () => { if (Date.now() >= session.expiresAt) void signOut().catch(() => {}); };
+    if (!session) {
+      return;
+    }
+    const expire = () => {
+      if (Date.now() >= session.expiresAt) {
+        void signOut().catch(() => {});
+      }
+    };
     const timer = setInterval(expire, 1000);
-    const listener = AppState.addEventListener('change', state => { if (state === 'active') expire(); });
+    const listener = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        expire();
+      }
+    });
     return () => { clearInterval(timer); listener.remove(); };
   }, [session]);
   return ready ? children : <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator /></View>;
 }
 export function AccountGate({ children, type }: PropsWithChildren<{ type?: AccountType }>) {
   const session = useSession();
-  if (!session) return <Redirect href="/login" />;
-  if (type && !session.types.includes(type)) return <Redirect href="/member/discover" />;
+  if (!session) {
+    return <Redirect href="/login" />;
+  }
+  if (type && !session.types.includes(type)) {
+    return <Redirect href="/member/discover" />;
+  }
   return children;
 }

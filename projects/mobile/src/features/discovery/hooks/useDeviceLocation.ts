@@ -29,8 +29,7 @@ export function useDeviceLocation() {
   useEffect(() => {
     let active = true;
     void readDeviceLocation(null).then(result => {
-      if (!active)
-      {
+      if (!active) {
         return;
       }
       locationRef.current = result.location;
@@ -48,12 +47,10 @@ export function useDeviceLocation() {
 async function readDeviceLocation(fallback: LatLng | null): Promise<LocationAttempt> {
   try {
     let permission = await Location.getForegroundPermissionsAsync();
-    if (!permission.granted)
-    {
+    if (!permission.granted) {
       permission = await Location.requestForegroundPermissionsAsync();
     }
-    if (!permission.granted)
-    {
+    if (!permission.granted) {
       return { location: null, status: 'permission-denied' };
     }
 

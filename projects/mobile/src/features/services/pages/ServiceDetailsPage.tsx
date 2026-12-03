@@ -12,7 +12,9 @@ export default function ServiceDetailsPage({ id }: { id?: string }) {
   const isHomeVisit = listing?.serviceMode === 'home';
   const kind = listing?.type === 'Class' ? 'Fitness class' : isHomeVisit ? 'At-home personal training' : 'Personal training at a gym / studio';
   const backToMap = () => router.replace('/member/discover');
-  if (!listing) return <Screen><Header title="Session details" onBack={() => router.back()} /><DataStatus /><Text>Session unavailable.</Text></Screen>;
+  if (!listing) {
+    return <Screen><Header title="Session details" onBack={() => router.back()} /><DataStatus /><Text>Session unavailable.</Text></Screen>;
+  }
   return <Screen>
     <Header title="Session details" onBack={() => router.back()} right={<Text onPress={backToMap} style={styles.mapLink}>Map</Text>} />
     <View style={styles.hero}><Text style={styles.heroIcon}>{listing?.type === 'Class' ? '▣' : isHomeVisit ? '⌂' : '✦'}</Text><Text style={styles.heroType}>{kind}</Text></View>

@@ -40,3 +40,5 @@ Use the full build commands for newly created or uncommitted workspaces. These b
 See [API and session contract](docs/BACKEND_INTEGRATION.md), [reusable UI](docs/REUSABLE_UI.md), [product context](docs/PROJECT_SPECS.md), and [data model planning](docs/DATA_MODEL.md).
 
 Infrastructure: run `npm run infra:synth` to compile/synthesize the CDK scaffold locally. See [infrastructure setup](projects/infrastructure/README.md). Lambda and database resources are pending the next requirements; synthesis does not deploy.
+
+The server includes a `serverless-http` Lambda handler (`projects/server/src/lambda.ts`). Durable Lambda database integration and deployment assets remain pending; local development still uses the HTTP/SQLite entry. See [Lambda service details](docs/SERVER.md#lambda-service-entry-point).

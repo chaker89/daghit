@@ -50,7 +50,7 @@ test('API auth, owner authorization, validation, and durable private gyms', asyn
     assert.equal(observedState.user?.id, profile.body.id);
     assert.equal(observedState.accessToken, signup.body.accessToken);
     assert.equal(Object.hasOwn(observedState.user!, 'passwordHash'), false);
-    const user = repository.userByEmail(input.email)!;
+    const user = repository.getUserByEmail(input.email)!;
     const expired = await issueToken(user, { ...config, ttlSeconds: -1 });
     assert.equal((await call('/me', 'GET', undefined, expired)).status, 401);
     assert.equal((await call('/me', 'GET', undefined, signup.body.accessToken + 'broken')).status, 401);
@@ -67,7 +67,7 @@ test('API auth, owner authorization, validation, and durable private gyms', asyn
     assert.deepEqual((await call('/me/bookings', 'GET', undefined, token)).body, { upcoming: [], previous: [], canceled: [] });
     repository.close();
     repository = createRepository(path);
-    assert.equal(repository.ownerGyms(user.id).length, 1);
+    assert.equal(repository.getOwnerGyms(user.id).length, 1);
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
     repository.close();

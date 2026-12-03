@@ -17,8 +17,7 @@ const isRecordArray = (value: unknown): value is Record<string, unknown>[] => {
 }
 
 const isMapListing = (value: unknown) => {
-  if (!isObject(value))
-  {
+  if (!isObject(value)) {
     return false;
   }
 
@@ -36,8 +35,7 @@ const isMapListing = (value: unknown) => {
 }
 
 export const isCatalogResponse = (value: unknown): value is Catalog => {
-  if (!isObject(value) || !isRecordArray(value.gyms) || !isObject(value.listings))
-  {
+  if (!isObject(value) || !isRecordArray(value.gyms) || !isObject(value.listings)) {
     return false;
   }
 
@@ -77,8 +75,7 @@ export const isOwnerGymsResponse = (
   value: unknown,
   isCreateRequest: boolean,
 ): value is OwnerGym[] | OwnerGym => {
-  if (isCreateRequest)
-  {
+  if (isCreateRequest) {
     return hasStringId(value);
   }
 

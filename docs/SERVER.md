@@ -46,7 +46,9 @@ Server code is organized as follows:
 ```text
 src/
   app.ts          Creates Koa and registers imported middleware and routes
-  index.ts        Loads configuration, opens storage, and starts listening
+  index.ts        Local HTTP entry: opens SQLite and starts listening
+  lambda.ts       AWS handler: adapts Koa with serverless-http, without listening
+  repositories/   Lambda persistence boundary (currently unconfigured)
   middlewares/    Error handling, auth rate limits, authentication, owner access
   routes/         Health, authentication, discovery, member, and owner endpoints
   validation/     Request body schemas used by routes
@@ -54,7 +56,9 @@ src/
   repository.ts   SQLite data access
 ```
 
-`middlewares/index.ts` registers application middleware in order, with error handling first. `routes/index.ts` registers the domain route groups under `/api` and connects authentication middleware to protected routes. Keep handlers and schemas out of `app.ts`; it is the assembly point only.
+`app.ts` registers global middleware in order, with error handling first, then calls `routes/index.ts`. The API router mounts `/auth`, `/me`, and `/owner` under `/api`. The `/me` group requires authentication, and `/owner` requires authentication followed by owner access. Each group's file defines its handlers using paths relative to that group.
+
+Token issuance and verification share `jwtSettings` in `auth.ts`. The server reads the account ID from `userId` and checks that it matches `sub`, the standard JWT subject claim.
 
 All mobile endpoints documented in `BACKEND_INTEGRATION.md` have Koa routes. Passwords are salted and hashed using scrypt; bearer JWTs use HS256, issuer/audience verification, expiry, and a server-only secret. Default lifetime is one hour. Auth endpoints have a process-local attempt limit; CORS allows only the configured browser origins. Requests are validated with Zod and have a JSON size limit.
 
@@ -94,3 +98,15 @@ The GitHub Actions workflow checks affected projects on pull requests and pushes
 ## Dependency maintenance
 
 A targeted root override updates Nx's Undici dependency within its existing major version to remove the high-severity advisories reported during setup. Keep this override until upstream Nx includes the patched version. npm still reports moderate advisories in transitive Expo/Lerna tooling; do not use a forced audit fix that changes the Expo SDK or downgrades Nx without compatibility review.
+
+## Lambda service entry point
+
+`projects/server/src/lambda.ts` exports `handler` using `serverless-http`, not the Serverless Framework. CDK remains the deployment owner. The handler adapts API Gateway/Function URL HTTP events into the existing Koa pipeline without opening a port. After compilation, a ZIP packaged from the server root would use `dist/lambda.handler`; deployment asset packaging and trigger configuration remain future infrastructure work.
+
+The Koa app/adapter is reused for warm invocations, but request identity is created separately for each request. JWT settings and allowed origins come from server-only runtime environment variables. `index.ts` remains the local HTTP entry; `lambda.ts` does not initialize SQLite, create local directories, start listeners, or register process shutdown handlers.
+
+**Database integration is still pending.** The default Lambda handler uses an explicitly unconfigured repository: `/api/health` is a liveness check and returns 200; database-dependent endpoints return 503. It never substitutes mock records or a `/tmp` account database. `createLambdaHandler(repository, config, origins)` accepts a configured repository; tests inject isolated SQLite storage, while the production durable adapter must be chosen and connected after database requirements are provided. Database failures after successful JWT verification remain service errors, not authentication failures that log the client out.
+
+The existing local HTTP tests and `test/lambda.test.ts` run through `npm run test:server`. Lambda tests cover HTTP API v2 event conversion, request bodies, JWT auth, owner access, request-state isolation, and unconfigured database responses. No AWS deployment is performed by these tests. Rate limits remain local to each execution environment and must be replaced/complemented by a shared or gateway limiter before production scale-out.
+
+See [serverless-http](https://github.com/dougmoscrop/serverless-http) for the adapter and [Lambda ephemeral storage](https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html) for why temporary files are not durable application data.
