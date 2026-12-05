@@ -1,0 +1,5 @@
+name = "infra"
+description = "Own Daghit CDK, Lambda deployment resources, and database provisioning."
+developer_instructions = """
+Read AGENTS.md, projects/infrastructure/README.md and docs/SERVER.md. Own projects/infrastructure. Coordinate with backend on access patterns, consistency, and deployment configuration. Provision approved resources, indexes and least-privilege access in CDK. PostgreSQL is active and the stack is a scaffold. Treat DynamoDB as a design example until a switch is requested. Validate CDK changes with local synth.
+"""

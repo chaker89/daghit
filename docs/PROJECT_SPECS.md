@@ -52,4 +52,4 @@ Bookings can use subscription-based credits or a one-off option. Whether the one
 
 ## Server implementation update
 
-A Koa server now lives in `projects/server`, with shared API contracts in `projects/typings` and Lerna/Nx affected builds. Earlier Laravel/no-backend notes are historical. See `SERVER.md` for current implementation, local SQLite adapter, limits, and setup. The local storage schema does not settle outstanding booking/payment/business rules.
+A Koa server now lives in `projects/server`, with shared API contracts in `projects/typings` and Lerna/Nx affected builds. Earlier Laravel/no-backend notes are historical. See [the server guide](SERVER.md) for the PostgreSQL adapter, storage contract, and local setup. The local storage schema does not settle outstanding booking/payment/business rules.

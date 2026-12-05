@@ -9,6 +9,7 @@ module.exports = defineConfig([
     rules: {
       'brace-style': ['error', '1tbs', { allowSingleLine: true }],
       curly: ['error', 'all'],
+      indent: ['error', 4, { SwitchCase: 1 }],
     },
   },
 ]);

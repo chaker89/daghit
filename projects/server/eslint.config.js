@@ -11,6 +11,19 @@ export default [
       ...plugin.configs.recommended.rules,
       'brace-style': ['error', '1tbs'],
       curly: ['error', 'all'],
+      indent: ['error', 4, { SwitchCase: 1 }],
+    },
+  },
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/database/**'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['pg', 'pg/**', 'drizzle-orm', 'drizzle-orm/**', '**/database/**', '!**/database/storage-provider.js'],
+          message: 'Use storage from database/storage-provider.js to access persistence.',
+        }],
+      }],
     },
   },
 ];

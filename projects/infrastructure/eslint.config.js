@@ -17,6 +17,7 @@ export default [
       ...plugin.configs.recommended.rules,
       'brace-style': ['error', '1tbs'],
       curly: ['error', 'all'],
+      indent: ['error', 4, { SwitchCase: 1 }],
     },
   },
 ];

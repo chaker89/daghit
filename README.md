@@ -25,6 +25,10 @@ npm run check:changed -- origin/main
 
 Run the two start commands in separate terminals. Lerna orders builds using workspace dependencies and caches unchanged outputs. CI selects changed packages and their dependents. Mobile builds export Android/iOS bundles; native signing and store submission are separate EAS work.
 
+The server integration tests require `TEST_DATABASE_URL` to point to a dedicated PostgreSQL database with migrations applied. See [server setup](docs/SERVER.md).
+
+Start Expo from the repository root with `npm run start`. The script selects `projects/mobile`, whose entry point is `expo-router/entry`. Running `npx expo start` from the repository root selects the workspace package instead and can produce an `Unable to resolve "../../App"` error. Stop that server with Ctrl+C, then run `npm run start -- --clear` and scan the new QR code. Expo CLI commands run directly belong in `projects/mobile`.
+
 ## Build and rebuild reference
 
 Run these commands from the repository root:
@@ -41,4 +45,4 @@ See [API and session contract](docs/BACKEND_INTEGRATION.md), [reusable UI](docs/
 
 Infrastructure: run `npm run infra:synth` to compile/synthesize the CDK scaffold locally. See [infrastructure setup](projects/infrastructure/README.md). Lambda and database resources are pending the next requirements; synthesis does not deploy.
 
-The server includes a `serverless-http` Lambda handler (`projects/server/src/lambda.ts`). Durable Lambda database integration and deployment assets remain pending; local development still uses the HTTP/SQLite entry. See [Lambda service details](docs/SERVER.md#lambda-service-entry-point).
+The server includes a `serverless-http` Lambda handler (`projects/server/src/lambda.ts`). Local HTTP and Lambda use the same PostgreSQL adapter. AWS provisioning and deployment assets remain pending. See [Lambda service details](docs/SERVER.md#lambda-service-entry-point).

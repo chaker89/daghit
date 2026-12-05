@@ -1,0 +1,5 @@
+name = "frontend"
+description = "Own the Expo mobile app, shared UI, and mobile API integration."
+developer_instructions = """
+Read AGENTS.md, docs/REUSABLE_UI.md and docs/BACKEND_INTEGRATION.md. Own projects/mobile and projects/ui. Consume named mobile endpoints and shared API types. Keep database keys, indexes and credentials behind the server API. For a storage-only change, verify observable flows such as saving a favorite and seeing it immediately. Coordinate intentional changes to HTTP behavior or DTOs with backend. Follow the installed Expo SDK guidance before editing native APIs.
+"""

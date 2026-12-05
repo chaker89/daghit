@@ -10,7 +10,7 @@ This document supersedes earlier prototype/mock instructions for authentication 
 
 ## Where calls live
 
-Screens and feature providers call named functions from the central `projects/mobile/src/api/endpoints.ts` file, for example `signIn(credentials)` or `getMyBookings()`. Each function states its endpoint, HTTP method, input, authentication requirement, and response validator. Those functions call the shared `execute(path, options)` function in `projects/mobile/src/api/client.ts`, which handles the configured Axios instance, base URL, JWT header, timeout, and common errors. `response-validation.ts` holds response shape checks. Keep raw Axios calls, endpoint paths, and HTTP options out of screens and providers. Split endpoint functions into domain files when the central file becomes difficult to browse.
+Screens and feature providers call named functions from the central `projects/mobile/src/api/endpoints.ts` file, for example `signIn(credentials)` or `getMyBookings(userId)`. Each function states its endpoint, HTTP method, input, authentication requirement, and response validator. Those functions call the shared `execute(path, options)` function in `projects/mobile/src/api/client.ts`, which handles the configured Axios instance, base URL, JWT header, timeout, and common errors. `response-validation.ts` holds response shape checks. Keep raw Axios calls, endpoint paths, and HTTP options out of screens and providers. Split endpoint functions into domain files when the central file becomes difficult to browse.
 
 ## Connect a backend
 
@@ -28,15 +28,15 @@ Responses are direct JSON values, without a `data` envelope. Non-2xx statuses ar
 | POST | `/auth/login` | Body `{ email, password }`; response `{ accessToken: string }` |
 | POST | `/auth/signup` | Body `{ name, email, password, onboardingPreference: "member" or "owner" }`; response `{ accessToken: string }` |
 | GET | `/discovery` | Public response `{ gyms: Gym[], listings: { "Gyms": MapListing[], "Classes": MapListing[], "Personal training": MapListing[] } }` |
-| GET | `/me` | Authenticated `Profile`, including `id`, `name`, `email`, `phone`, and nullable `plan` |
-| GET | `/me/bookings` | Authenticated `{ upcoming: Booking[], previous: Booking[], canceled: Booking[] }` |
-| GET | `/me/favorites` | Authenticated array of gym ID strings |
-| PUT | `/me/favorites/:gymId` | Authenticated save; response updated array of gym ID strings |
-| DELETE | `/me/favorites/:gymId` | Authenticated removal; response updated array of gym ID strings (not 204) |
-| GET | `/owner/gyms` | Owner-authenticated `OwnerGym[]` |
-| POST | `/owner/gyms` | Owner-authenticated body `Omit<OwnerGym, "id">`; response saved `OwnerGym` with server ID |
+| GET | `/users/:userId` | Authenticated `Profile`, including `id`, `name`, `email`, `phone`, and nullable `plan` |
+| GET | `/users/:userId/bookings` | Authenticated `{ upcoming: Booking[], previous: Booking[], canceled: Booking[] }` |
+| GET | `/users/:userId/favorites` | Authenticated array of gym ID strings |
+| PUT | `/users/:userId/favorites/:gymId` | Authenticated save; response updated array of gym ID strings |
+| DELETE | `/users/:userId/favorites/:gymId` | Authenticated removal; response updated array of gym ID strings (not 204) |
+| GET | `/users/:userId/owner/gyms` | Owner-authenticated `OwnerGym[]` |
+| POST | `/users/:userId/owner/gyms` | Owner-authenticated body `Omit<OwnerGym, "id">`; response saved `OwnerGym` with server ID |
 
-All authenticated calls send `Authorization: Bearer <accessToken>`. The backend derives the acting user from its verified token; the client does not send a trusted userId or ownerId in mutation bodies. Signup's onboardingPreference is a preference, never a permission grant. The backend decides returned capabilities and per-gym ownership.
+All authenticated calls send `Authorization: Bearer <accessToken>`. The backend derives the acting user from its verified token. The URL identifies the target user, and the server currently allows access only when that target matches the authenticated user. Owner routes also require the current owner capability. Client-provided IDs never grant permissions. Signup's onboardingPreference is a preference, never a permission grant. The backend decides returned capabilities and per-gym ownership.
 
 The favorite `PUT` uses the gym ID in the URL and intentionally sends no body: it means “ensure this gym is in my favorites.” The shared `execute` method supports request bodies for any method; for example login/signup send credentials and gym creation sends the gym fields. The server contract must agree with the bodyless favorite `PUT` semantics.
 
@@ -73,7 +73,7 @@ Expired tokens are cleared when accessed, on foreground resume, and by an expiry
 ## Backend integration TODOs
 
 - Confirm every endpoint, envelope, field, claim name, and identifier type with backend owners. Add final runtime DTO schemas/adapters and pagination/search contracts.
-- Token issuance/verification, account creation, `/me`, owner capability checks, 401/403 semantics, and process-local auth rate limiting are implemented. Add reviewed gym approval and finer ownership management before expanding writes.
+- Token issuance/verification, account creation, `/users/:userId`, owner capability checks, 401/403 semantics, and process-local auth rate limiting are implemented. Add reviewed gym approval and finer ownership management before expanding writes.
 - Decide access-token lifetime, refresh-token rotation/reuse detection, revocation/logout, and password-reset/verification flows. Add client refresh only after this contract exists.
 - Decide web cookie/session strategy and CORS; native and web have different persistence requirements.
 - Test real Android/iOS login, restart restoration, expired/revoked tokens, offline launch, logout storage failures, account switching, denied owner access, and all data/mutation errors against a staging backend.

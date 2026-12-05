@@ -7,9 +7,24 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: daghit
+          POSTGRES_PASSWORD: daghit
+          POSTGRES_DB: daghit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U daghit -d daghit_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       NX_DAEMON: 'false'
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      TEST_DATABASE_URL: postgresql://daghit:daghit@localhost:5432/daghit_test
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,6 +34,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Prepare PostgreSQL test schema
+        run: npm run db:migrate --workspace @daghit/server
+        env:
+          DATABASE_URL: postgresql://daghit:daghit@localhost:5432/daghit_test
       - uses: actions/cache@v4
         with:
           path: .nx/cache

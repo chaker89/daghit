@@ -4,7 +4,7 @@
 
 Build UI as a shared component when it can work in another app without Daghit product rules. Place it in `projects/ui/`, and pass its content and actions as typed props. Keep Daghit-specific data mapping, branding, navigation, and business rules in `projects/mobile/src/features/`.
 
-Organize every shared component in its own folder. Keep its TSX implementation, optional `*.styles.ts`, and `index.ts` export together. Use:
+Organize every shared component in its own folder. Export the component and its props directly from its TSX file. Keep optional `*.styles.ts` beside it. The package exposes shared components through `ui.ts` and reusable map components through `maps.ts`. Use:
 
 - `components/primitives/` for basic controls such as buttons and text fields.
 - `components/composites/` for reusable combinations of controls.

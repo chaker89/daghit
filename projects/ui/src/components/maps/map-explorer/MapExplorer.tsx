@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { LatLng, MapViewProps } from 'react-native-maps';
-import type { MapCanvasProps } from '../map-canvas';
-import { MapCanvas } from '../map-canvas';
-import { MapOverlay } from '../map-overlay';
-import { MapPin } from '../map-pin';
+import type { MapCanvasProps } from '../map-canvas/MapCanvas';
+import { MapCanvas } from '../map-canvas/MapCanvas';
+import { MapOverlay } from '../map-overlay/MapOverlay';
+import { MapPin } from '../map-pin/MapPin';
 import { styles } from './MapExplorer.styles';
 
 export type MapExplorerItem = {

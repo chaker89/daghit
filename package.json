@@ -5,10 +5,10 @@
     "projects/*"
   ],
   "scripts": {
-    "start": "npm run start --workspace @daghit/mobile",
-    "android": "npm run android --workspace @daghit/mobile",
-    "ios": "npm run ios --workspace @daghit/mobile",
-    "web": "npm run web --workspace @daghit/mobile",
+    "start": "npm run start --workspace @daghit/mobile --",
+    "android": "npm run android --workspace @daghit/mobile --",
+    "ios": "npm run ios --workspace @daghit/mobile --",
+    "web": "npm run web --workspace @daghit/mobile --",
     "lint": "lerna run lint",
     "typecheck": "lerna run typecheck",
     "start:server": "npm run dev --workspace @daghit/server",

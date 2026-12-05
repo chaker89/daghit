@@ -1,15 +1,12 @@
-import type Router from '@koa/router';
+import Router from '@koa/router';
 import type { State } from '../auth.js';
-import type { Repository } from '../repository.js';
-import { gymInput } from '../validation/gyms.js';
+import { createOwnerController } from '../controllers/owner.js';
 
-export const registerOwnerRoutes = (router: Router<State>, repository: Repository) => {
-  router.get('/gyms', ctx => {
-    ctx.body = repository.getOwnerGyms(ctx.state.user.id);
-  });
+export const createOwnerRoutes = () => {
+    const router = new Router<State>();
+    const controller = createOwnerController();
 
-  router.post('/gyms', ctx => {
-    ctx.body = repository.createGym(ctx.state.user.id, gymInput.parse(ctx.request.body));
-    ctx.status = 201;
-  });
+    router.get('/gyms', controller.getGyms);
+    router.post('/gyms', controller.createGym);
+    return router.routes();
 };

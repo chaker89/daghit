@@ -10,22 +10,22 @@ type GymLocationPickerMapProps = {
 };
 
 export function GymLocationPickerMap({ coordinate = BEIRUT_CENTER, onCoordinateChange }: GymLocationPickerMapProps) {
-  return (
-    <MapCanvas
-      style={styles.map}
-      initialRegion={BEIRUT_REGION}
-      mapType="standard"
-      onPress={event => onCoordinateChange(event.nativeEvent.coordinate)}
-      showsCompass={false}
-      toolbarEnabled={false}>
-      <MapPin
-        coordinate={coordinate}
-        draggable
-        pinColor={brand.teal}
-        title="Gym location"
-        description="Drag the pin or tap the map to adjust"
-        onDragEnd={event => onCoordinateChange(event.nativeEvent.coordinate)}
-      />
-    </MapCanvas>
-  );
+    return (
+        <MapCanvas
+            style={styles.map}
+            initialRegion={BEIRUT_REGION}
+            mapType="standard"
+            onPress={event => onCoordinateChange(event.nativeEvent.coordinate)}
+            showsCompass={false}
+            toolbarEnabled={false}>
+            <MapPin
+                coordinate={coordinate}
+                draggable
+                pinColor={brand.teal}
+                title="Gym location"
+                description="Drag the pin or tap the map to adjust"
+                onDragEnd={event => onCoordinateChange(event.nativeEvent.coordinate)}
+            />
+        </MapCanvas>
+    );
 }

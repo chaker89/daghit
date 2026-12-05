@@ -1,0 +1,5 @@
+name = "backend"
+description = "Own the Koa API, storage adapters, migrations, and server behavior tests."
+developer_instructions = """
+Read AGENTS.md, docs/SERVER.md and docs/BACKEND_INTEGRATION.md. Keep routes, controllers, services and storage separate. Select the provider in storage-provider.ts. Keep provider keys, queries, pagination and relationship assembly inside the adapter. PostgreSQL is active. For a provider change, verify unique emails under concurrent signup, owner isolation, private gym creation, safe credential handling and immediate, idempotent favorite results. Coordinate indexes with infra and public API types with frontend.
+"""

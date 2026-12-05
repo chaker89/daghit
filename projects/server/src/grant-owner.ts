@@ -1,14 +1,13 @@
-import { loadConfig } from './config.js';
-import { createRepository } from './repository.js';
+import { storage } from './database/storage-provider.js';
 
 const email = process.argv[2]?.trim().toLowerCase();
 if (!email) {
-  throw new Error('Usage: npm run grant-owner --workspace @daghit/server -- user@example.com');
+    throw new Error('Usage: npm run grant-owner --workspace @daghit/server -- user@example.com');
 }
-const repository = createRepository(loadConfig().databasePath);
+storage.initializeConfiguredDatabase();
 try {
-  repository.grantOwner(email);
-  console.info('Owner access granted. Log in again to obtain updated claims.');
+    await storage.grantOwner(email);
+    console.info('Owner access granted. Log in again to obtain updated claims.');
 } finally {
-  repository.close();
+    await storage.closeDatabase();
 }

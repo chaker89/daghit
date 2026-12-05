@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createLambdaHandler, handler } from '../src/lambda.js';
-import { createRepository } from '../src/repository.js';
+import { createLambdaHandler } from '../src/lambda.js';
+import { storage } from '../src/database/storage-provider.js';
+import { initializeDatabase } from '../src/database/connection.js';
+import { randomUUID } from 'node:crypto';
 
 const config = {
   secret: 'lambda-test-secret-only-not-for-deployment-123',
@@ -44,9 +46,14 @@ type Response = {
   body: string;
 };
 
+const testDatabaseUrl = process.env.TEST_DATABASE_URL;
+if (!testDatabaseUrl) {
+  throw new Error('Set TEST_DATABASE_URL to a dedicated PostgreSQL test database with migrations applied');
+}
+
 test('Lambda events run through Koa routes, JSON parsing, auth, and error handling', async () => {
-  const repository = createRepository(':memory:');
-  const invoke = createLambdaHandler(repository, config);
+  initializeDatabase(testDatabaseUrl);
+  const invoke = createLambdaHandler(config);
   const call = async (path: string, method = 'GET', body?: unknown, token?: string) => {
     const result = await invoke(event(path, method, body, token), {}) as Response;
     return { status: result.statusCode, body: JSON.parse(result.body) };
@@ -54,38 +61,26 @@ test('Lambda events run through Koa routes, JSON parsing, auth, and error handli
 
   try {
     assert.equal((await call('/api/health')).status, 200);
-    assert.equal((await call('/api/me')).status, 401);
+    assert.equal((await call('/api/users/unknown')).status, 401);
     assert.equal((await call('/api/auth/signup', 'POST', {})).status, 400);
+    const email = `lambda-${randomUUID()}@example.com`;
     const signup = await call('/api/auth/signup', 'POST', {
       name: 'Lambda member',
-      email: 'lambda@example.com',
+      email,
       password: 'test-password-long',
       onboardingPreference: 'owner',
     });
     assert.equal(signup.status, 201);
-    const profile = await call('/api/me', 'GET', undefined, signup.body.accessToken);
-    assert.equal(profile.body.email, 'lambda@example.com');
+    const user = (await storage.getUserByEmail(email))!;
+    const userPath = `/api/users/${user.id}`;
+    const profile = await call(userPath, 'GET', undefined, signup.body.accessToken);
+    assert.equal(profile.body.email, email);
     assert.equal(Object.hasOwn(profile.body, 'passwordHash'), false);
-    assert.equal((await call('/api/owner/gyms', 'GET', undefined, signup.body.accessToken)).status, 403);
-    assert.equal((await call('/api/me')).status, 401);
+    assert.equal((await call(`${userPath}/owner/gyms`, 'GET', undefined, signup.body.accessToken)).status, 403);
+    assert.equal((await call(userPath)).status, 401);
 
-    const previousSecret = process.env.JWT_SECRET;
-    process.env.JWT_SECRET = config.secret;
-    try {
-      const health = await handler(event('/api/health'), {}) as Response;
-      const discovery = await handler(event('/api/discovery'), {}) as Response;
-      const unavailableProfile = await handler(event('/api/me', 'GET', undefined, signup.body.accessToken), {}) as Response;
-      assert.equal(health.statusCode, 200);
-      assert.equal(discovery.statusCode, 503);
-      assert.equal(unavailableProfile.statusCode, 503);
-    } finally {
-      if (previousSecret === undefined) {
-        delete process.env.JWT_SECRET;
-      } else {
-        process.env.JWT_SECRET = previousSecret;
-      }
-    }
+
   } finally {
-    repository.close();
+    await storage.closeDatabase();
   }
 });
